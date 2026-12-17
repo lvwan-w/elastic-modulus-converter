@@ -42,6 +42,30 @@
             border-bottom: 2px solid #ccccff;
             padding-bottom: 12px;
         }
+        .title-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .language-switch {
+            display: flex;
+            flex-shrink: 0;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .language-switch button {
+            padding: 5px 9px;
+            border-radius: 0;
+            background: #fff;
+            color: var(--muted);
+            font-size: 12px;
+        }
+        .language-switch button.active {
+            background: var(--primary);
+            color: #fff;
+        }
         .subtitle {
             font-size: 14px;
             color: var(--muted);
@@ -196,8 +220,14 @@
 <body>
 
 <div class="container">
-    <h1>均质各向同性材料 · 弹性模量互算器</h1>
-    <div class="subtitle">
+    <div class="title-row">
+        <h1 id="pageTitle">均质各向同性材料 · 弹性模量互算器</h1>
+        <div class="language-switch" aria-label="Language">
+            <button type="button" id="langZh" class="active" onclick="setLanguage('zh')">中文</button>
+            <button type="button" id="langEn" onclick="setLanguage('en')">English</button>
+        </div>
+    </div>
+    <div class="subtitle" id="subtitle">
         请在下方任意 <strong>2 个</strong> 参数框中输入数值，系统将自动锁定位点并计算出其余 <strong>4 个</strong> 弹性常数（注意保持各模量单位一致，如均为 GPa 或 MPa；泊松比无量纲）。
     </div>
 
@@ -208,67 +238,67 @@
     <div class="grid">
         <div class="param-card" id="card-K">
             <div class="param-header">
-                <span class="param-name">体积模量 (<i>K</i>)</span>
+                <span class="param-name" id="name-K">体积模量 (<i>K</i>)</span>
                 <span class="badge badge-empty" id="badge-K">待输入</span>
             </div>
             <div class="input-row">
                 <input type="number" id="val-K" step="any" placeholder="输入 K 值">
-                <span class="unit">压力单位</span>
+                <span class="unit" id="unit-K">压力单位</span>
             </div>
         </div>
 
         <div class="param-card" id="card-E">
             <div class="param-header">
-                <span class="param-name">杨氏模量 (<i>E</i>)</span>
+                <span class="param-name" id="name-E">杨氏模量 (<i>E</i>)</span>
                 <span class="badge badge-empty" id="badge-E">待输入</span>
             </div>
             <div class="input-row">
                 <input type="number" id="val-E" step="any" placeholder="输入 E 值">
-                <span class="unit">压力单位</span>
+                <span class="unit" id="unit-E">压力单位</span>
             </div>
         </div>
 
         <div class="param-card" id="card-L">
             <div class="param-header">
-                <span class="param-name">拉梅常数 (<i>&lambda;</i>)</span>
+                <span class="param-name" id="name-L">拉梅常数 (<i>&lambda;</i>)</span>
                 <span class="badge badge-empty" id="badge-L">待输入</span>
             </div>
             <div class="input-row">
                 <input type="number" id="val-L" step="any" placeholder="输入 λ 值">
-                <span class="unit">压力单位</span>
+                <span class="unit" id="unit-L">压力单位</span>
             </div>
         </div>
 
         <div class="param-card" id="card-G">
             <div class="param-header">
-                <span class="param-name">剪切模量 (<i>G</i>)</span>
+                <span class="param-name" id="name-G">剪切模量 (<i>G</i>)</span>
                 <span class="badge badge-empty" id="badge-G">待输入</span>
             </div>
             <div class="input-row">
                 <input type="number" id="val-G" step="any" placeholder="输入 G 值">
-                <span class="unit">压力单位</span>
+                <span class="unit" id="unit-G">压力单位</span>
             </div>
         </div>
 
         <div class="param-card" id="card-V">
             <div class="param-header">
-                <span class="param-name">泊松比 (<i>&nu;</i>)</span>
+                <span class="param-name" id="name-V">泊松比 (<i>&nu;</i>)</span>
                 <span class="badge badge-empty" id="badge-V">待输入</span>
             </div>
             <div class="input-row">
                 <input type="number" id="val-V" step="any" placeholder="输入 ν 值">
-                <span class="unit">无量纲</span>
+                <span class="unit" id="unit-V">无量纲</span>
             </div>
         </div>
 
         <div class="param-card" id="card-M">
             <div class="param-header">
-                <span class="param-name">P波模量 (<i>M</i>)</span>
+                <span class="param-name" id="name-M">P波模量 (<i>M</i>)</span>
                 <span class="badge badge-empty" id="badge-M">待输入</span>
             </div>
             <div class="input-row">
                 <input type="number" id="val-M" step="any" placeholder="输入 M 值">
-                <span class="unit">压力单位</span>
+                <span class="unit" id="unit-M">压力单位</span>
             </div>
         </div>
     </div>
@@ -276,20 +306,147 @@
     <div class="secondary-root" id="secondaryRootBox"></div>
 
     <div class="actions">
-        <button type="button" class="btn-reset" onclick="resetAll()">清空全部数值</button>
-        <button type="button" class="btn-demo" onclick="fillDemo()">填入示例（钢材：E=200, &nu;=0.3）</button>
+        <button type="button" class="btn-reset" id="resetButton" onclick="resetAll()">清空全部数值</button>
+        <button type="button" class="btn-demo" id="demoButton" onclick="fillDemo()">填入示例（钢材：E=200, &nu;=0.3）</button>
     </div>
 
-    <div class="tips">
-        <strong>说明：</strong><br>
-        1. 支持全部 15 种两两组合（包含经典的 10 组线性公式，以及 (K, M)、(&lambda;, M)、(M, &nu;) 和二次方程组合 (E, &lambda;)、(E, M)）。<br>
-        2. 更改已输入的两个值之一会实时更新结果；如需更换已知参数组合，请点击「清空全部数值」或直接删除其中一个已知输入框的内容。
+    <div class="tips" id="tips">
+        <strong id="tipsTitle">说明：</strong><br>
+        <span id="tipsLine1">1. 支持全部 15 种两两组合（包含经典的 10 组线性公式，以及 (K, M)、(&lambda;, M)、(M, &nu;) 和二次方程组合 (E, &lambda;)、(E, M)）。</span><br>
+        <span id="tipsLine2">2. 更改已输入的两个值之一会实时更新结果；如需更换已知参数组合，请点击「清空全部数值」或直接删除其中一个已知输入框的内容。</span>
     </div>
 </div>
 
 <script>
     const KEYS = ['K', 'E', 'L', 'G', 'V', 'M'];
     let userInputs = [];
+    let currentLanguage = 'zh';
+
+    const translations = {
+        zh: {
+            title: '均质各向同性材料 · 弹性模量互算器',
+            subtitle: '请在下方任意 <strong>2 个</strong> 参数框中输入数值，系统将自动锁定位点并计算出其余 <strong>4 个</strong> 弹性常数（注意保持各模量单位一致，如均为 GPa 或 MPa；泊松比无量纲）。',
+            names: {
+                K: '体积模量 (<i>K</i>)',
+                E: '杨氏模量 (<i>E</i>)',
+                L: '拉梅常数 (<i>&lambda;</i>)',
+                G: '剪切模量 (<i>G</i>)',
+                V: '泊松比 (<i>&nu;</i>)',
+                M: 'P波模量 (<i>M</i>)'
+            },
+            pressureUnit: '压力单位',
+            dimensionless: '无量纲',
+            badgeKnown: '已知输入',
+            badgeResult: '计算结果',
+            badgeEmpty: '待输入',
+            statusInitial: '当前已输入 {count} / 2 个已知参数，请继续输入另一个参数。',
+            invalidNumber: '请输入有效的数字。',
+            calculationError: '无法计算：',
+            warningPoisson: '泊松比 ν = {value} 超出稳定材料常规范围 (-1, 0.5)',
+            warningModulus: '部分模量小于或等于 0，不符合常规线弹性材料物理约束',
+            calculationWarning: '计算完成（注意：{warnings}）',
+            calculationComplete: '计算完成！已根据 ({k1}, {k2}) 求出其余全部弹性模量。',
+            secondaryRoot: '提示（二次方程双解）：该已知组合在数学上存在另一组解：<br>',
+            reset: '清空全部数值',
+            demo: '填入示例（钢材：E=200, ν=0.3）',
+            tipsTitle: '说明：',
+            tips1: '1. 支持全部 15 种两两组合（包含经典的 10 组线性公式，以及 (K, M)、(λ, M)、(M, ν) 和二次方程组合 (E, λ)、(E, M)）。',
+            tips2: '2. 更改已输入的两个值之一会实时更新结果；如需更换已知参数组合，请点击「清空全部数值」或直接删除其中一个已知输入框的内容。',
+            placeholders: { K: '输入 K 值', E: '输入 E 值', L: '输入 λ 值', G: '输入 G 值', V: '输入 ν 值', M: '输入 M 值' }
+        },
+        en: {
+            title: 'Elastic Modulus Converter for Homogeneous Isotropic Materials',
+            subtitle: 'Enter values for any <strong>2</strong> parameters below. The calculator will lock the inputs and calculate the remaining <strong>4</strong> elastic constants. Use consistent pressure units (for example, GPa or MPa); Poisson&apos;s ratio is dimensionless.',
+            names: {
+                K: 'Bulk Modulus (<i>K</i>)',
+                E: 'Young&apos;s Modulus (<i>E</i>)',
+                L: 'Lam&eacute; Constant (<i>&lambda;</i>)',
+                G: 'Shear Modulus (<i>G</i>)',
+                V: 'Poisson&apos;s Ratio (<i>&nu;</i>)',
+                M: 'P-Wave Modulus (<i>M</i>)'
+            },
+            pressureUnit: 'Pressure unit',
+            dimensionless: 'Dimensionless',
+            badgeKnown: 'Known input',
+            badgeResult: 'Calculated',
+            badgeEmpty: 'Not entered',
+            statusInitial: '{count} / 2 known parameters entered. Enter another parameter.',
+            invalidNumber: 'Please enter a valid number.',
+            calculationError: 'Calculation unavailable: ',
+            warningPoisson: 'Poisson&apos;s ratio ν = {value} is outside the conventional stable range (-1, 0.5)',
+            warningModulus: 'One or more moduli are less than or equal to 0, outside conventional linear-elastic constraints',
+            calculationWarning: 'Calculation complete (Warning: {warnings})',
+            calculationComplete: 'Calculation complete! The remaining moduli were obtained from ({k1}, {k2}).',
+            secondaryRoot: 'Note (quadratic equation has two solutions): the known combination also has another mathematical solution:<br>',
+            reset: 'Clear all values',
+            demo: 'Load example (Steel: E=200, ν=0.3)',
+            tipsTitle: 'Notes:',
+            tips1: '1. Supports all 15 pair combinations, including 10 classical linear formulas and (K, M), (λ, M), (M, ν), plus quadratic combinations (E, λ) and (E, M).',
+            tips2: '2. Changing either known value updates the results in real time. To switch parameter pairs, click "Clear all values" or delete one known input.',
+            placeholders: { K: 'Enter K', E: 'Enter E', L: 'Enter λ', G: 'Enter G', V: 'Enter ν', M: 'Enter M' }
+        }
+    };
+
+    function setLanguage(language) {
+        currentLanguage = language;
+        try {
+            localStorage.setItem('elasticCalculatorLanguage', language);
+        } catch (error) {
+            // Storage may be unavailable when the page is opened from a restricted context.
+        }
+        document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+        document.getElementById('langZh').classList.toggle('active', language === 'zh');
+        document.getElementById('langEn').classList.toggle('active', language === 'en');
+
+        const text = translations[language];
+        document.title = text.title;
+        document.getElementById('pageTitle').textContent = text.title;
+        document.getElementById('subtitle').innerHTML = text.subtitle;
+        document.getElementById('resetButton').textContent = text.reset;
+        document.getElementById('demoButton').textContent = text.demo;
+        document.getElementById('tipsTitle').textContent = text.tipsTitle;
+        document.getElementById('tipsLine1').textContent = text.tips1;
+        document.getElementById('tipsLine2').textContent = text.tips2;
+
+        KEYS.forEach(function(key) {
+            document.getElementById('name-' + key).innerHTML = text.names[key];
+            document.getElementById('val-' + key).placeholder = text.placeholders[key];
+            document.getElementById('unit-' + key).textContent =
+                key === 'V' ? text.dimensionless : text.pressureUnit;
+        });
+
+        updateStateAndCalculate();
+    }
+
+    function formatText(template, values) {
+        let result = template;
+        Object.keys(values || {}).forEach(function(key) {
+            result = result.replace(new RegExp('\\{' + key + '\\}', 'g'), values[key]);
+        });
+        return result;
+    }
+
+    function translateError(error) {
+        if (currentLanguage === 'zh') return error;
+
+        const errorTranslations = {
+            '分母 λ + G 为零，无法计算 E 和 ν。': 'The denominator λ + G is zero, so E and ν cannot be calculated.',
+            '分母 3G - E 不能为零（此时 ν = 0.5，体积模量无穷大）。': 'The denominator 3G - E cannot be zero (ν = 0.5 would give an infinite bulk modulus).',
+            '当 ν = 0 时，拉梅常数 λ 恒为 0，无法单独由 (λ, ν) 唯一确定其他模量。': 'When ν = 0, λ is 0 and (λ, ν) cannot uniquely determine the other moduli.',
+            '当 ν = 0.5 时，分母 1 - 2ν 为零（不可压缩材料）。': 'When ν = 0.5, the denominator 1 - 2ν is zero (incompressible material).',
+            '泊松比 ν 不能等于 -1 或 0.5（分母为零）。': 'Poisson\'s ratio ν cannot be -1 or 0.5 (division by zero).',
+            '泊松比 ν 不能等于 -1（分母为零）。': 'Poisson\'s ratio ν cannot be -1 (division by zero).',
+            '分母 9K - E 不能为零。': 'The denominator 9K - E cannot be zero.',
+            '泊松比 ν 不能等于 1（分母为零）。': 'Poisson\'s ratio ν cannot be 1 (division by zero).',
+            '给定的 (E, λ) 组合无实数解。': 'The given (E, λ) combination has no real solution.',
+            'P波模量 M 不能为零。': 'The P-wave modulus M cannot be zero.',
+            '给定的 (E, M) 组合无实数解（需满足 M ≥ E 或 M ≥ 9E）。': 'The given (E, M) combination has no real solution (it must satisfy M ≥ E or M ≥ 9E).',
+            '奇异点': 'Singular point',
+            '给定的 (E, M) 组合落在奇异点上，无法求解。': 'The given (E, M) combination falls on a singular point and cannot be solved.',
+            '未知参数组合': 'Unknown parameter combination'
+        };
+        return errorTranslations[error] || error;
+    }
 
     KEYS.forEach(function(key) {
         const inputEl = document.getElementById('val-' + key);
@@ -315,6 +472,7 @@
         const statusBar = document.getElementById('statusBar');
         const statusText = document.getElementById('statusText');
         const secondaryBox = document.getElementById('secondaryRootBox');
+        const text = translations[currentLanguage];
         secondaryBox.style.display = 'none';
 
         KEYS.forEach(function(key) {
@@ -328,16 +486,16 @@
             if (userInputs.indexOf(key) !== -1) {
                 card.classList.add('is-input');
                 badge.classList.add('badge-input');
-                badge.textContent = '已知输入';
+                badge.textContent = text.badgeKnown;
                 input.readOnly = false;
             } else if (userInputs.length === 2) {
                 card.classList.add('is-result');
                 badge.classList.add('badge-result');
-                badge.textContent = '计算结果';
+                badge.textContent = text.badgeResult;
                 input.readOnly = true;
             } else {
                 badge.classList.add('badge-empty');
-                badge.textContent = '待输入';
+                badge.textContent = text.badgeEmpty;
                 input.readOnly = false;
                 input.value = '';
             }
@@ -345,7 +503,7 @@
 
         if (userInputs.length < 2) {
             statusBar.className = 'status-bar';
-            statusText.textContent = '当前已输入 ' + userInputs.length + ' / 2 个已知参数，请继续输入另一个参数。';
+            statusText.textContent = formatText(text.statusInitial, { count: userInputs.length });
             return;
         }
 
@@ -356,7 +514,7 @@
 
         if (isNaN(v1) || isNaN(v2)) {
             statusBar.className = 'status-bar status-error';
-            statusText.textContent = '请输入有效的数字。';
+            statusText.textContent = text.invalidNumber;
             return;
         }
 
@@ -367,7 +525,7 @@
         const solution = solveModuli(knownObj);
         if (solution.error) {
             statusBar.className = 'status-bar status-error';
-            statusText.textContent = '无法计算：' + solution.error;
+            statusText.textContent = text.calculationError + translateError(solution.error);
             KEYS.forEach(function(k) {
                 if (userInputs.indexOf(k) === -1) {
                     document.getElementById('val-' + k).value = '';
@@ -385,25 +543,30 @@
 
         const warnings = [];
         if (res.V <= -1 || res.V >= 0.5) {
-            warnings.push('泊松比 ν = ' + formatNum(res.V) + ' 超出稳定材料常规范围 (-1, 0.5)');
+            warnings.push(formatText(text.warningPoisson, { value: formatNum(res.V) }));
         }
         if (res.K <= 0 || res.E <= 0 || res.G <= 0 || res.M <= 0) {
-            warnings.push('部分模量小于或等于 0，不符合常规线弹性材料物理约束');
+            warnings.push(text.warningModulus);
         }
 
         if (warnings.length > 0) {
             statusBar.className = 'status-bar status-warn';
-            statusText.textContent = '计算完成（注意：' + warnings.join('；') + '）';
+            statusText.textContent = formatText(text.calculationWarning, {
+                warnings: warnings.join(currentLanguage === 'zh' ? '；' : '; ')
+            });
         } else {
             statusBar.className = 'status-bar status-ok';
-            statusText.textContent = '计算完成！已根据 (' + formatKeyName(k1) + ', ' + formatKeyName(k2) + ') 求出其余全部弹性模量。';
+            statusText.textContent = formatText(text.calculationComplete, {
+                k1: formatKeyName(k1),
+                k2: formatKeyName(k2)
+            });
         }
 
         if (solution.secondary) {
             const s = solution.secondary;
             secondaryBox.style.display = 'block';
             secondaryBox.innerHTML =
-                '提示（二次方程双解）：该已知组合在数学上存在另一组解：<br>' +
+                text.secondaryRoot +
                 'K = ' + formatNum(s.K) + ', &nbsp;' +
                 'E = ' + formatNum(s.E) + ', &nbsp;' +
                 '&lambda; = ' + formatNum(s.L) + ', &nbsp;' +
@@ -591,6 +754,14 @@
         document.getElementById('val-V').value = '0.3';
         handleInput('V');
     }
+
+    let savedLanguage = 'zh';
+    try {
+        savedLanguage = localStorage.getItem('elasticCalculatorLanguage') === 'en' ? 'en' : 'zh';
+    } catch (error) {
+        savedLanguage = 'zh';
+    }
+    setLanguage(savedLanguage);
 </script>
 </body>
 </html>
