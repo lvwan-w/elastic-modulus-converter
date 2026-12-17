@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>均质各向同性材料弹性模量全能互算器</title>
+    <style>
+        :root {
+            --primary: #3366cc;
+            --primary-hover: #254e9e;
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --border: #d0d7de;
+            --input-active-bg: #eef4ff;
+            --result-bg: #f6fbf9;
+            --result-border: #2da44e;
+            --text: #1f2328;
+            --muted: #656d76;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px 16px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            padding: 28px;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 22px;
+            border-bottom: 2px solid #ccccff;
+            padding-bottom: 12px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+        .status-bar {
+            padding: 10px 14px;
+            border-radius: 6px;
+            background-color: #f0f4f8;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .status-text {
+            font-weight: 500;
+        }
+        .status-error {
+            background-color: #ffebe9;
+            color: #cf222e;
+        }
+        .status-warn {
+            background-color: #fff8c5;
+            color: #9a6700;
+        }
+        .status-ok {
+            background-color: #dafbe1;
+            color: #116329;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .param-card {
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            transition: all 0.2s ease;
+            background: #fff;
+        }
+        .param-card.is-input {
+            border-color: var(--primary);
+            background-color: var(--input-active-bg);
+        }
+        .param-card.is-result {
+            border-color: var(--result-border);
+            background-color: var(--result-bg);
+        }
+        .param-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .param-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .badge {
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .badge-input {
+            background: var(--primary);
+            color: #fff;
+        }
+        .badge-result {
+            background: var(--result-border);
+            color: #fff;
+        }
+        .badge-empty {
+            background: #eaeef2;
+            color: var(--muted);
+        }
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 9px 10px;
+            font-size: 15px;
+            border: 1px solid #bcc3ce;
+            border-radius: 6px;
+            outline: none;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        }
+        input[type="number"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(51, 102, 204, 0.15);
+        }
+        input[type="number"][readonly] {
+            background-color: rgba(255, 255, 255, 0.75);
+            color: #0f5132;
+            font-weight: bold;
+            cursor: default;
+        }
+        .unit {
+            font-size: 13px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .actions {
+            margin-top: 22px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 9px 18px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-reset {
+            background-color: #eaeef2;
+            color: var(--text);
+        }
+        .btn-reset:hover {
+            background-color: #d8dee4;
+        }
+        .btn-demo {
+            background-color: var(--primary);
+            color: #fff;
+        }
+        .btn-demo:hover {
+            background-color: var(--primary-hover);
+        }
+        .secondary-root {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: #fff8c5;
+            border-left: 4px solid #d4a72c;
+            border-radius: 4px;
+            font-size: 13px;
+            display: none;
+        }
+        .tips {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>均质各向同性材料 · 弹性模量互算器</h1>
+    <div class="subtitle">
+        请在下方任意 <strong>2 个</strong> 参数框中输入数值，系统将自动锁定位点并计算出其余 <strong>4 个</strong> 弹性常数（注意保持各模量单位一致，如均为 GPa 或 MPa；泊松比无量纲）。
+    </div>
+
+    <div class="status-bar" id="statusBar">
+        <span class="status-text" id="statusText">当前已输入 0 / 2 个已知参数，请任意填写两个数值。</span>
+    </div>
+
+    <div class="grid">
+        <div class="param-card" id="card-K">
+            <div class="param-header">
+                <span class="param-name">体积模量 (<i>K</i>)</span>
+                <span class="badge badge-empty" id="badge-K">待输入</span>
+            </div>
+            <div class="input-row">
+                <input type="number" id="val-K" step="any" placeholder="输入 K 值">
+                <span class="unit">压力单位</span>
+            </div>
+        </div>
+
+        <div class="param-card" id="card-E">
+            <div class="param-header">
+                <span class="param-name">杨氏模量 (<i>E</i>)</span>
+                <span class="badge badge-empty" id="badge-E">待输入</span>
+            </div>
+            <div class="input-row">
+                <input type="number" id="val-E" step="any" placeholder="输入 E 值">
+                <span class="unit">压力单位</span>
+            </div>
+        </div>
+
+        <div class="param-card" id="card-L">
+            <div class="param-header">
+                <span class="param-name">拉梅常数 (<i>&lambda;</i>)</span>
+                <span class="badge badge-empty" id="badge-L">待输入</span>
+            </div>
+            <div class="input-row">
+                <input type="number" id="val-L" step="any" placeholder="输入 λ 值">
+                <span class="unit">压力单位</span>
+            </div>
+        </div>
+
+        <div class="param-card" id="card-G">
+            <div class="param-header">
+                <span class="param-name">剪切模量 (<i>G</i>)</span>
+                <span class="badge badge-empty" id="badge-G">待输入</span>
+            </div>
+            <div class="input-row">
+                <input type="number" id="val-G" step="any" placeholder="输入 G 值">
+                <span class="unit">压力单位</span>
+            </div>
+        </div>
+
+        <div class="param-card" id="card-V">
+            <div class="param-header">
+                <span class="param-name">泊松比 (<i>&nu;</i>)</span>
+                <span class="badge badge-empty" id="badge-V">待输入</span>
+            </div>
+            <div class="input-row">
+                <input type="number" id="val-V" step="any" placeholder="输入 ν 值">
+                <span class="unit">无量纲</span>
+            </div>
+        </div>
+
+        <div class="param-card" id="card-M">
+            <div class="param-header">
+                <span class="param-name">P波模量 (<i>M</i>)</span>
+                <span class="badge badge-empty" id="badge-M">待输入</span>
+            </div>
+            <div class="input-row">
+                <input type="number" id="val-M" step="any" placeholder="输入 M 值">
+                <span class="unit">压力单位</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="secondary-root" id="secondaryRootBox"></div>
+
+    <div class="actions">
+        <button type="button" class="btn-reset" onclick="resetAll()">清空全部数值</button>
+        <button type="button" class="btn-demo" onclick="fillDemo()">填入示例（钢材：E=200, &nu;=0.3）</button>
+    </div>
+
+    <div class="tips">
+        <strong>说明：</strong><br>
+        1. 支持全部 15 种两两组合（包含经典的 10 组线性公式，以及 (K, M)、(&lambda;, M)、(M, &nu;) 和二次方程组合 (E, &lambda;)、(E, M)）。<br>
+        2. 更改已输入的两个值之一会实时更新结果；如需更换已知参数组合，请点击「清空全部数值」或直接删除其中一个已知输入框的内容。
+    </div>
+</div>
+
+<script>
+    const KEYS = ['K', 'E', 'L', 'G', 'V', 'M'];
+    let userInputs = [];
+
+    KEYS.forEach(function(key) {
+        const inputEl = document.getElementById('val-' + key);
+        inputEl.addEventListener('input', function() {
+            handleInput(key);
+        });
+    });
+
+    function handleInput(changedKey) {
+        const valStr = document.getElementById('val-' + changedKey).value.trim();
+
+        if (valStr === '') {
+            userInputs = userInputs.filter(function(k) { return k !== changedKey; });
+        } else {
+            if (userInputs.indexOf(changedKey) === -1 && userInputs.length < 2) {
+                userInputs.push(changedKey);
+            }
+        }
+        updateStateAndCalculate();
+    }
+
+    function updateStateAndCalculate() {
+        const statusBar = document.getElementById('statusBar');
+        const statusText = document.getElementById('statusText');
+        const secondaryBox = document.getElementById('secondaryRootBox');
+        secondaryBox.style.display = 'none';
+
+        KEYS.forEach(function(key) {
+            const card = document.getElementById('card-' + key);
+            const badge = document.getElementById('badge-' + key);
+            const input = document.getElementById('val-' + key);
+
+            card.classList.remove('is-input', 'is-result');
+            badge.classList.remove('badge-input', 'badge-result', 'badge-empty');
+
+            if (userInputs.indexOf(key) !== -1) {
+                card.classList.add('is-input');
+                badge.classList.add('badge-input');
+                badge.textContent = '已知输入';
+                input.readOnly = false;
+            } else if (userInputs.length === 2) {
+                card.classList.add('is-result');
+                badge.classList.add('badge-result');
+                badge.textContent = '计算结果';
+                input.readOnly = true;
+            } else {
+                badge.classList.add('badge-empty');
+                badge.textContent = '待输入';
+                input.readOnly = false;
+                input.value = '';
+            }
+        });
+
+        if (userInputs.length < 2) {
+            statusBar.className = 'status-bar';
+            statusText.textContent = '当前已输入 ' + userInputs.length + ' / 2 个已知参数，请继续输入另一个参数。';
+            return;
+        }
+
+        const k1 = userInputs[0];
+        const k2 = userInputs[1];
+        const v1 = parseFloat(document.getElementById('val-' + k1).value);
+        const v2 = parseFloat(document.getElementById('val-' + k2).value);
+
+        if (isNaN(v1) || isNaN(v2)) {
+            statusBar.className = 'status-bar status-error';
+            statusText.textContent = '请输入有效的数字。';
+            return;
+        }
+
+        const knownObj = {};
+        knownObj[k1] = v1;
+        knownObj[k2] = v2;
+
+        const solution = solveModuli(knownObj);
+        if (solution.error) {
+            statusBar.className = 'status-bar status-error';
+            statusText.textContent = '无法计算：' + solution.error;
+            KEYS.forEach(function(k) {
+                if (userInputs.indexOf(k) === -1) {
+                    document.getElementById('val-' + k).value = '';
+                }
+            });
+            return;
+        }
+
+        const res = solution.primary;
+        KEYS.forEach(function(k) {
+            if (userInputs.indexOf(k) === -1) {
+                document.getElementById('val-' + k).value = formatNum(res[k]);
+            }
+        });
+
+        const warnings = [];
+        if (res.V <= -1 || res.V >= 0.5) {
+            warnings.push('泊松比 ν = ' + formatNum(res.V) + ' 超出稳定材料常规范围 (-1, 0.5)');
+        }
+        if (res.K <= 0 || res.E <= 0 || res.G <= 0 || res.M <= 0) {
+            warnings.push('部分模量小于或等于 0，不符合常规线弹性材料物理约束');
+        }
+
+        if (warnings.length > 0) {
+            statusBar.className = 'status-bar status-warn';
+            statusText.textContent = '计算完成（注意：' + warnings.join('；') + '）';
+        } else {
+            statusBar.className = 'status-bar status-ok';
+            statusText.textContent = '计算完成！已根据 (' + formatKeyName(k1) + ', ' + formatKeyName(k2) + ') 求出其余全部弹性模量。';
+        }
+
+        if (solution.secondary) {
+            const s = solution.secondary;
+            secondaryBox.style.display = 'block';
+            secondaryBox.innerHTML =
+                '提示（二次方程双解）：该已知组合在数学上存在另一组解：<br>' +
+                'K = ' + formatNum(s.K) + ', &nbsp;' +
+                'E = ' + formatNum(s.E) + ', &nbsp;' +
+                '&lambda; = ' + formatNum(s.L) + ', &nbsp;' +
+                'G = ' + formatNum(s.G) + ', &nbsp;' +
+                '&nu; = ' + formatNum(s.V) + ', &nbsp;' +
+                'M = ' + formatNum(s.M);
+        }
+    }
+
+    function solveModuli(known) {
+        function has(a, b) {
+            return (a in known) && (b in known);
+        }
+
+        const K = known.K;
+        const E = known.E;
+        const L = known.L;
+        const G = known.G;
+        const V = known.V;
+        const M = known.M;
+
+        function fromLG(lambda, shear) {
+            if (Math.abs(lambda + shear) < 1e-12) {
+                return { error: '分母 λ + G 为零，无法计算 E 和 ν。' };
+            }
+            return {
+                K: lambda + (2 / 3) * shear,
+                E: (shear * (3 * lambda + 2 * shear)) / (lambda + shear),
+                L: lambda,
+                G: shear,
+                V: lambda / (2 * (lambda + shear)),
+                M: lambda + 2 * shear
+            };
+        }
+
+        if (has('L', 'G')) {
+            const res = fromLG(L, G);
+            return res.error ? res : { primary: res };
+        }
+        if (has('E', 'G')) {
+            if (Math.abs(3 * G - E) < 1e-12) {
+                return { error: '分母 3G - E 不能为零（此时 ν = 0.5，体积模量无穷大）。' };
+            }
+            return { primary: fromLG((G * (E - 2 * G)) / (3 * G - E), G) };
+        }
+        if (has('K', 'L')) {
+            return { primary: fromLG(L, 1.5 * (K - L)) };
+        }
+        if (has('K', 'G')) {
+            return { primary: fromLG(K - (2 / 3) * G, G) };
+        }
+        if (has('L', 'V')) {
+            if (Math.abs(V) < 1e-12) {
+                return { error: '当 ν = 0 时，拉梅常数 λ 恒为 0，无法单独由 (λ, ν) 唯一确定其他模量。' };
+            }
+            return { primary: fromLG(L, (L * (1 - 2 * V)) / (2 * V)) };
+        }
+        if (has('G', 'V')) {
+            if (Math.abs(1 - 2 * V) < 1e-12) {
+                return { error: '当 ν = 0.5 时，分母 1 - 2ν 为零（不可压缩材料）。' };
+            }
+            return { primary: fromLG((2 * G * V) / (1 - 2 * V), G) };
+        }
+        if (has('E', 'V')) {
+            if (Math.abs(1 + V) < 1e-12 || Math.abs(1 - 2 * V) < 1e-12) {
+                return { error: '泊松比 ν 不能等于 -1 或 0.5（分母为零）。' };
+            }
+            return { primary: fromLG((E * V) / ((1 + V) * (1 - 2 * V)), E / (2 * (1 + V))) };
+        }
+        if (has('K', 'V')) {
+            if (Math.abs(1 + V) < 1e-12) {
+                return { error: '泊松比 ν 不能等于 -1（分母为零）。' };
+            }
+            return { primary: fromLG((3 * K * V) / (1 + V), (3 * K * (1 - 2 * V)) / (2 * (1 + V))) };
+        }
+        if (has('K', 'E')) {
+            if (Math.abs(9 * K - E) < 1e-12) {
+                return { error: '分母 9K - E 不能为零。' };
+            }
+            return { primary: fromLG((3 * K * (3 * K - E)) / (9 * K - E), (3 * K * E) / (9 * K - E)) };
+        }
+        if (has('M', 'G')) {
+            return { primary: fromLG(M - 2 * G, G) };
+        }
+        if (has('K', 'M')) {
+            const shear = 0.75 * (M - K);
+            return { primary: fromLG(K - (2 / 3) * shear, shear) };
+        }
+        if (has('L', 'M')) {
+            return { primary: fromLG(L, 0.5 * (M - L)) };
+        }
+        if (has('M', 'V')) {
+            if (Math.abs(1 - V) < 1e-12) {
+                return { error: '泊松比 ν 不能等于 1（分母为零）。' };
+            }
+            return { primary: fromLG((M * V) / (1 - V), (M * (1 - 2 * V)) / (2 * (1 - V))) };
+        }
+        if (has('E', 'L')) {
+            const a = 2;
+            const b = 3 * L - E;
+            const c = -E * L;
+            const disc = b * b - 4 * a * c;
+            if (disc < 0) {
+                return { error: '给定的 (E, λ) 组合无实数解。' };
+            }
+
+            const g1 = (-b + Math.sqrt(disc)) / (2 * a);
+            const g2 = (-b - Math.sqrt(disc)) / (2 * a);
+            const r1 = fromLG(L, g1);
+            const r2 = fromLG(L, g2);
+
+            if (r1.error && r2.error) return r1;
+            if (r1.error) return { primary: r2 };
+            if (r2.error || Math.abs(g1 - g2) < 1e-10) return { primary: r1 };
+            if (r1.G > 0 && r2.G <= 0) return { primary: r1, secondary: r2 };
+            if (r2.G > 0 && r1.G <= 0) return { primary: r2, secondary: r1 };
+            return { primary: r1, secondary: r2 };
+        }
+        if (has('E', 'M')) {
+            if (Math.abs(M) < 1e-12) {
+                return { error: 'P波模量 M 不能为零。' };
+            }
+
+            const a = 2 * M;
+            const b = M - E;
+            const c = E - M;
+            const disc = b * b - 4 * a * c;
+            if (disc < 0) {
+                return { error: '给定的 (E, M) 组合无实数解（需满足 M ≥ E 或 M ≥ 9E）。' };
+            }
+
+            const v1 = (-b + Math.sqrt(disc)) / (2 * a);
+            const v2 = (-b - Math.sqrt(disc)) / (2 * a);
+
+            function calcFromEV(nu) {
+                if (Math.abs(1 + nu) < 1e-12 || Math.abs(1 - 2 * nu) < 1e-12) {
+                    return { error: '奇异点' };
+                }
+                return fromLG((E * nu) / ((1 + nu) * (1 - 2 * nu)), E / (2 * (1 + nu)));
+            }
+
+            const r1 = calcFromEV(v1);
+            const r2 = calcFromEV(v2);
+
+            if (r1.error && r2.error) {
+                return { error: '给定的 (E, M) 组合落在奇异点上，无法求解。' };
+            }
+            if (r1.error) return { primary: r2 };
+            if (r2.error || Math.abs(v1 - v2) < 1e-10) return { primary: r1 };
+
+            const isNormal1 = r1.V >= 0 && r1.V < 0.5;
+            const isNormal2 = r2.V >= 0 && r2.V < 0.5;
+            if (isNormal1 && !isNormal2) return { primary: r1, secondary: r2 };
+            if (isNormal2 && !isNormal1) return { primary: r2, secondary: r1 };
+            return { primary: r1, secondary: r2 };
+        }
+
+        return { error: '未知参数组合' };
+    }
+
+    function formatNum(num) {
+        if (!isFinite(num)) return '';
+        return parseFloat(num.toPrecision(10)).toString();
+    }
+
+    function formatKeyName(k) {
+        const map = { K: 'K', E: 'E', L: 'λ', G: 'G', V: 'ν', M: 'M' };
+        return map[k] || k;
+    }
+
+    function resetAll() {
+        userInputs = [];
+        KEYS.forEach(function(k) {
+            const el = document.getElementById('val-' + k);
+            el.value = '';
+            el.readOnly = false;
+        });
+        updateStateAndCalculate();
+    }
+
+    function fillDemo() {
+        resetAll();
+        document.getElementById('val-E').value = '200';
+        handleInput('E');
+        document.getElementById('val-V').value = '0.3';
+        handleInput('V');
+    }
+</script>
+</body>
+</html>
