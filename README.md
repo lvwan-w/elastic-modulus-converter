@@ -38,35 +38,6 @@ Enter any **2** known elastic constants of a homogeneous isotropic material, and
 
 > **Usage Tip**: Keep all modulus inputs (*K*, *E*, *λ*, *G*, *M*) in the **same pressure unit** (all GPa or all MPa). The calculated results will use the same unit.
 
-### Quick Start
-
-#### Online
-
-Open the live page (GitHub Pages):
-
-```
-https://lvwan-w.github.io/elastic-modulus-converter/
-```
-
-*(If the Pages site is not yet enabled, follow the local instructions below.)*
-
-#### Local
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/lvwan-w/elastic-modulus-converter.git
-cd elastic-modulus-converter
-```
-
-2. Open `index.html` directly in any modern browser (double-click or drag into the browser window).
-
-No installation or build step is required.
-
-### License
-
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
-
 ---
 
 <a id="中文"></a>
@@ -94,31 +65,3 @@ This project is licensed under the [MIT License](https://opensource.org/licenses
 
 > **使用提示**：计算时请确保所有输入的模量（*K*、*E*、*λ*、*G*、*M*）使用**统一的压力单位**（例如全部使用 GPa 或全部使用 MPa），输出结果将保持相同单位。
 
-### 🚀 快速开始
-
-#### 在线访问
-
-直接访问部署页面（GitHub Pages）：
-
-```
-https://lvwan-w.github.io/elastic-modulus-converter/
-```
-
-*(若尚未开启 GitHub Pages，请按下方本地方式运行。)*
-
-#### 本地运行
-
-1. 克隆仓库到本地：
-
-```bash
-git clone https://github.com/lvwan-w/elastic-modulus-converter.git
-cd elastic-modulus-converter
-```
-
-2. 直接双击打开 `index.html` 即可在任意现代浏览器中使用。
-
-无需安装任何依赖或执行构建步骤。
-
-### 📄 许可证
-
-本项目采用 [MIT License](https://opensource.org/licenses/MIT) 开源协议。
