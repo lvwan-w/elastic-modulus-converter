@@ -216,6 +216,144 @@
             color: var(--muted);
         }
     </style>
+    <style>
+        .formula-section {
+            max-width: 900px;
+            margin: 24px auto 0;
+            padding: 24px 28px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border, #d0d7de);
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+            color: var(--text, #1f2328);
+        }
+
+        .formula-header {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .formula-header h2 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            color: var(--primary, #3366cc);
+        }
+
+        .formula-subtitle {
+            font-size: 13.5px;
+            color: var(--muted, #656d76);
+            margin: 0 0 12px;
+            line-height: 1.5;
+        }
+
+        .formula-note {
+            background: var(--input-active-bg, #eef4ff);
+            border-left: 4px solid var(--primary, #3366cc);
+            padding: 10px 14px;
+            font-size: 13.5px;
+            color: var(--text, #1f2328);
+            text-align: left;
+            border-radius: 4px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 16px;
+            border: 1px solid var(--border, #d0d7de);
+            border-radius: 6px;
+        }
+
+        .modulus-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .modulus-table th,
+        .modulus-table td {
+            border: 1px solid var(--border, #d0d7de);
+            padding: 10px 12px;
+            vertical-align: middle;
+        }
+
+        .modulus-table thead th {
+            background-color: var(--bg, #f4f6f9);
+            font-weight: 600;
+            color: var(--text, #1f2328);
+        }
+
+        /* 固定第一列，手机端左右滑动时左侧符号保持可见 */
+        .modulus-table th:first-child,
+        .modulus-table td:first-child {
+            position: sticky;
+            left: 0;
+            background-color: var(--bg, #f4f6f9);
+            font-weight: 600;
+            z-index: 1;
+            border-right: 2px solid #b6c2cf;
+        }
+
+        .modulus-table tbody tr:nth-child(even) td:not(:first-child) {
+            background-color: #fafbfc;
+        }
+
+        .modulus-table tbody td:empty {
+            background-color: var(--bg, #f4f6f9);
+        }
+
+        /* 纯 CSS 数学分式排版 */
+        .math {
+            font-family: "Times New Roman", Times, Georgia, serif;
+            font-size: 15.5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .math var {
+            font-style: italic;
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            line-height: 1.15;
+            margin: 0 2px;
+        }
+
+        .frac .num {
+            border-bottom: 1px solid var(--text, #1f2328);
+            padding: 0 4px 2px;
+        }
+
+        .frac .den {
+            padding: 2px 4px 0;
+        }
+        /* 1. 取消表格最小宽度限制，使其自适应原来的容器宽度 */
+.modulus-table {
+  width: 100% !important;
+  min-width: unset !important;
+  font-size: 10px !important; /* 调小字号以适应原宽度 */
+}
+
+/* 2. 压缩单元格左右留白，确保 11 列不超出边框 */
+.modulus-table th,
+.modulus-table td {
+  padding: 5px 2px !important;
+}
+
+/* 3. 调整分式字号 */
+.modulus-table .math {
+  font-size: 10px !important;
+}
+
+    </style>
 </head>
 <body>
 
@@ -315,6 +453,130 @@
         <span id="tipsLine1">1. 支持全部 15 种两两组合（包含经典的 10 组线性公式，以及 (K, M)、(&lambda;, M)、(M, &nu;) 和二次方程组合 (E, &lambda;)、(E, M)）。</span><br>
         <span id="tipsLine2">2. 更改已输入的两个值之一会实时更新结果；如需更换已知参数组合，请点击「清空全部数值」或直接删除其中一个已知输入框的内容。</span>
     </div>
+<section class="formula-section" id="formulaSection" aria-label="均质各向同性材料的弹性模量换算公式">
+  <div class="formula-header">
+    <h2 id="formulaTitle">均质各向同性材料的弹性模量换算公式</h2>
+    <p class="formula-subtitle" id="formulaSubtitle">
+      体积模量 (<var>K</var>) · 杨氏模量 (<var>E</var>) · 拉梅参数 (<var>&lambda;</var>) ·
+      剪切模量 (<var>G</var>) · 泊松比 (<var>&nu;</var>) · P波模量 (<var>M</var>)
+    </p>
+    <div class="formula-note" id="formulaNote">
+      <strong>换算公式：</strong>均质各向同性线弹性材料具有独特的弹性性质，因此知道弹性模量中的任意两种，就可由下列换算公式求出其他所有的弹性模量。
+    </div>
+  </div>
+
+
+        <div class="table-wrapper">
+            <table class="modulus-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th><span class="math">(<var>&lambda;</var>, <var>G</var>)</span></th>
+                        <th><span class="math">(<var>E</var>, <var>G</var>)</span></th>
+                        <th><span class="math">(<var>K</var>, <var>&lambda;</var>)</span></th>
+                        <th><span class="math">(<var>K</var>, <var>G</var>)</span></th>
+                        <th><span class="math">(<var>&lambda;</var>, <var>&nu;</var>)</span></th>
+                        <th><span class="math">(<var>G</var>, <var>&nu;</var>)</span></th>
+                        <th><span class="math">(<var>E</var>, <var>&nu;</var>)</span></th>
+                        <th><span class="math">(<var>K</var>, <var>&nu;</var>)</span></th>
+                        <th><span class="math">(<var>K</var>, <var>E</var>)</span></th>
+                        <th><span class="math">(<var>M</var>, <var>G</var>)</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- K = -->
+                    <tr>
+                        <td><span class="math"><var>K</var> =</span></td>
+                        <td><span class="math"><var>&lambda;</var> + <span class="frac"><span class="num">2<var>G</var></span><span class="den">3</span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>EG</var></span><span class="den">3(3<var>G</var> &minus; <var>E</var>)</span></span></span></td>
+                        <td></td>
+                        <td></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>&lambda;</var>(1 + <var>&nu;</var>)</span><span class="den">3<var>&nu;</var></span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num">2<var>G</var>(1 + <var>&nu;</var>)</span><span class="den">3(1 &minus; 2<var>&nu;</var>)</span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>E</var></span><span class="den">3(1 &minus; 2<var>&nu;</var>)</span></span></span></td>
+                        <td></td>
+                        <td></td>
+                        <td><span class="math"><var>M</var> &minus; <span class="frac"><span class="num">4<var>G</var></span><span class="den">3</span></span></span></td>
+                    </tr>
+
+                    <!-- E = -->
+                    <tr>
+                        <td><span class="math"><var>E</var> =</span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>G</var>(3<var>&lambda;</var> + 2<var>G</var>)</span><span class="den"><var>&lambda;</var> + <var>G</var></span></span></span></td>
+                        <td></td>
+                        <td><span class="math"><span class="frac"><span class="num">9<var>K</var>(<var>K</var> &minus; <var>&lambda;</var>)</span><span class="den">3<var>K</var> &minus; <var>&lambda;</var></span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num">9<var>KG</var></span><span class="den">3<var>K</var> + <var>G</var></span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>&lambda;</var>(1 + <var>&nu;</var>)(1 &minus; 2<var>&nu;</var>)</span><span class="den"><var>&nu;</var></span></span></span></td>
+                        <td><span class="math">2<var>G</var>(1 + <var>&nu;</var>)</span></td>
+                        <td></td>
+                        <td><span class="math">3<var>K</var>(1 &minus; 2<var>&nu;</var>)</span></td>
+                        <td></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>G</var>(3<var>M</var> &minus; 4<var>G</var>)</span><span class="den"><var>M</var> &minus; <var>G</var></span></span></span></td>
+                    </tr>
+
+                    <!-- λ = -->
+                    <tr>
+                        <td><span class="math"><var>&lambda;</var> =</span></td>
+                        <td></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>G</var>(<var>E</var> &minus; 2<var>G</var>)</span><span class="den">3<var>G</var> &minus; <var>E</var></span></span></span></td>
+                        <td></td>
+                        <td><span class="math"><var>K</var> &minus; <span class="frac"><span class="num">2<var>G</var></span><span class="den">3</span></span></span></td>
+                        <td></td>
+                        <td><span class="math"><span class="frac"><span class="num">2<var>G&nu;</var></span><span class="den">1 &minus; 2<var>&nu;</var></span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>E&nu;</var></span><span class="den">(1 + <var>&nu;</var>)(1 &minus; 2<var>&nu;</var>)</span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num">3<var>K&nu;</var></span><span class="den">1 + <var>&nu;</var></span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num">3<var>K</var>(3<var>K</var> &minus; <var>E</var>)</span><span class="den">9<var>K</var> &minus; <var>E</var></span></span></span></td>
+                        <td><span class="math"><var>M</var> &minus; 2<var>G</var></span></td>
+                    </tr>
+                    <!-- G = -->
+                    <tr>
+                        <td><span class="math"><var>G</var> =</span></td>
+                        <td></td>
+                        <td></td>
+                        <td><span class="math"><span class="frac"><span class="num">3(<var>K</var> &minus; <var>&lambda;</var>)</span><span class="den">2</span></span></span></td>
+                        <td></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>&lambda;</var>(1 &minus; 2<var>&nu;</var>)</span><span class="den">2<var>&nu;</var></span></span></span></td>
+                        <td></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>E</var></span><span class="den">2(1 + <var>&nu;</var>)</span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num">3<var>K</var>(1 &minus; 2<var>&nu;</var>)</span><span class="den">2(1 + <var>&nu;</var>)</span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num">3<var>KE</var></span><span class="den">9<var>K</var> &minus; <var>E</var></span></span></span></td>
+                        <td></td>
+                    </tr>
+
+                    <!-- ν = -->
+                    <tr>
+                        <td><span class="math"><var>&nu;</var> =</span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>&lambda;</var></span><span class="den">2(<var>&lambda;</var> + <var>G</var>)</span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>E</var></span><span class="den">2<var>G</var></span></span> &minus; 1</span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>&lambda;</var></span><span class="den">3<var>K</var> &minus; <var>&lambda;</var></span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num">3<var>K</var> &minus; 2<var>G</var></span><span class="den">2(3<var>K</var> + <var>G</var>)</span></span></span></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td><span class="math"><span class="frac"><span class="num">3<var>K</var> &minus; <var>E</var></span><span class="den">6<var>K</var></span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>M</var> &minus; 2<var>G</var></span><span class="den">2<var>M</var> &minus; 2<var>G</var></span></span></span></td>
+                    </tr>
+
+                    <!-- M = -->
+                    <tr>
+                        <td><span class="math"><var>M</var> =</span></td>
+                        <td><span class="math"><var>&lambda;</var> + 2<var>G</var></span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>G</var>(4<var>G</var> &minus; <var>E</var>)</span><span class="den">3<var>G</var> &minus; <var>E</var></span></span></span></td>
+                        <td><span class="math">3<var>K</var> &minus; 2<var>&lambda;</var></span></td>
+                        <td><span class="math"><var>K</var> + <span class="frac"><span class="num">4<var>G</var></span><span class="den">3</span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>&lambda;</var>(1 &minus; <var>&nu;</var>)</span><span class="den"><var>&nu;</var></span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num">2<var>G</var>(1 &minus; <var>&nu;</var>)</span><span class="den">1 &minus; 2<var>&nu;</var></span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num"><var>E</var>(1 &minus; <var>&nu;</var>)</span><span class="den">(1 + <var>&nu;</var>)(1 &minus; 2<var>&nu;</var>)</span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num">3<var>K</var>(1 &minus; <var>&nu;</var>)</span><span class="den">1 + <var>&nu;</var></span></span></span></td>
+                        <td><span class="math"><span class="frac"><span class="num">3<var>K</var>(3<var>K</var> + <var>E</var>)</span><span class="den">9<var>K</var> &minus; <var>E</var></span></span></span></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
 </div>
 
 <script>
@@ -352,6 +614,11 @@
             tipsTitle: '说明：',
             tips1: '1. 支持全部 15 种两两组合（包含经典的 10 组线性公式，以及 (K, M)、(λ, M)、(M, ν) 和二次方程组合 (E, λ)、(E, M)）。',
             tips2: '2. 更改已输入的两个值之一会实时更新结果；如需更换已知参数组合，请点击「清空全部数值」或直接删除其中一个已知输入框的内容。',
+                formulaTitle: '均质各向同性材料的弹性模量换算公式',
+    formulaSubtitle: '体积模量 (<var>K</var>) · 杨氏模量 (<var>E</var>) · 拉梅参数 (<var>&lambda;</var>) · 剪切模量 (<var>G</var>) · 泊松比 (<var>&nu;</var>) · P波模量 (<var>M</var>)',
+    formulaNote: '<strong>换算公式：</strong>均质各向同性线弹性材料具有独特的弹性性质，因此知道弹性模量中的任意两种，就可由下列换算公式求出其他所有的弹性模量。',
+
+
             placeholders: { K: '输入 K 值', E: '输入 E 值', L: '输入 λ 值', G: '输入 G 值', V: '输入 ν 值', M: '输入 M 值' }
         },
         en: {
@@ -383,6 +650,11 @@
             tipsTitle: 'Notes:',
             tips1: '1. Supports all 15 pair combinations, including 10 classical linear formulas and (K, M), (λ, M), (M, ν), plus quadratic combinations (E, λ) and (E, M).',
             tips2: '2. Changing either known value updates the results in real time. To switch parameter pairs, click "Clear all values" or delete one known input.',
+                formulaTitle: 'Elastic Modulus Conversion Formulas for Homogeneous Isotropic Materials',
+    formulaSubtitle: "Bulk Modulus (<var>K</var>) · Young's Modulus (<var>E</var>) · Lamé Constant (<var>&lambda;</var>) · Shear Modulus (<var>G</var>) · Poisson's Ratio (<var>&nu;</var>) · P-Wave Modulus (<var>M</var>)",
+    formulaNote: '<strong>Conversion Formulas: </strong>Homogeneous isotropic linear elastic materials have unique elastic properties; therefore, knowing any two of the elastic moduli allows all other moduli to be calculated using the formulas below.',
+
+
             placeholders: { K: 'Enter K', E: 'Enter E', L: 'Enter λ', G: 'Enter G', V: 'Enter ν', M: 'Enter M' }
         }
     };
@@ -407,6 +679,11 @@
         document.getElementById('tipsTitle').textContent = text.tipsTitle;
         document.getElementById('tipsLine1').textContent = text.tips1;
         document.getElementById('tipsLine2').textContent = text.tips2;
+        document.getElementById('formulaSection').setAttribute('aria-label', text.formulaTitle);
+        document.getElementById('formulaTitle').textContent = text.formulaTitle;
+        document.getElementById('formulaSubtitle').innerHTML = text.formulaSubtitle;
+        document.getElementById('formulaNote').innerHTML = text.formulaNote;
+
 
         KEYS.forEach(function(key) {
             document.getElementById('name-' + key).innerHTML = text.names[key];
